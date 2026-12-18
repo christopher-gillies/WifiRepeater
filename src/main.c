@@ -45,7 +45,7 @@ void led_init(void)
 
     ESP_LOGI(TAG, "LED initialized on GPIO %d", LED_GPIO_PIN);
 
-    xTaskCreate(led_blink_task, "led_blink", 1024, NULL, 1, NULL);
+    xTaskCreate(led_blink_task, "led_blink", 2048, NULL, 1, NULL);
 }
 
 void app_main(void)
@@ -81,12 +81,9 @@ void app_main(void)
         return;
     }
 
-    /* Apply DNS servers to DHCP configuration */
-    ESP_LOGI(TAG, "Step 4: Configuring DNS forwarding");
-    ret = dhcp_server_set_dns();
-    if (ret != ESP_OK) {
-        ESP_LOGW(TAG, "DNS: Could not configure DNS forwarding (clients may not resolve domains)");
-    }
+    /* DNS forwarding is applied to DHCP from the STA got-IP event, on every
+       (re)connect, so there is nothing to do here */
+    ESP_LOGI(TAG, "Step 4: DNS forwarding is applied whenever upstream WiFi connects");
 
     /* Enable IP forwarding for WiFi repeater functionality */
     ESP_LOGI(TAG, "Step 5: Enabling IP forwarding");

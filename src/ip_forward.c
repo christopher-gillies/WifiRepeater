@@ -1,7 +1,6 @@
 #include "esp_log.h"
 #include "esp_err.h"
 #include "esp_netif.h"
-#include "lwip/lwip_napt.h"
 
 #include "wifi_config.h"
 
@@ -39,21 +38,22 @@ esp_err_t ip_forward_init(void)
      * Requires: CONFIG_LWIP_IP_FORWARD=y, CONFIG_LWIP_IPV4_NAPT=y in sdkconfig
      */
 #ifdef CONFIG_LWIP_IPV4_NAPT
-    /* Get AP interface IP address and enable NAPT by IP address
-     * This is the most direct method and works reliably
-     */
     esp_netif_ip_info_t ap_ip_info;
     esp_netif_get_ip_info(ap_netif, &ap_ip_info);
-    uint32_t ap_ip = ap_ip_info.ip.addr;
 
     ESP_LOGI(TAG, "Enabling NAPT on AP interface (IP: " IPSTR ")", IP2STR(&ap_ip_info.ip));
 
-    /* Enable NAPT using AP IP address (void return, no error checking)
-     * Requires CONFIG_LWIP_IP_FORWARD=y to be enabled in sdkconfig
-     * Only enable on AP interface - enabling on both can cause conflicts
+    /* esp_netif_napt_enable() runs the lwIP call in the TCP/IP task context,
+     * which is required: lwIP core locking is off, so calling ip_napt_enable()
+     * directly from this task would race with packet processing.
+     * Only enable on AP interface - enabling on both can cause conflicts.
      */
-    ip_napt_enable(ap_ip, 1);
-    ESP_LOGI(TAG, "NAPT enabled on AP interface (192.168.4.1)");
+    esp_err_t err = esp_netif_napt_enable(ap_netif);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "Failed to enable NAPT on AP interface (0x%X)", err);
+        return err;
+    }
+    ESP_LOGI(TAG, "NAPT enabled on AP interface (" IPSTR ")", IP2STR(&ap_ip_info.ip));
 
 #else
     ESP_LOGW(TAG, "CONFIG_LWIP_IPV4_NAPT not enabled - NAT functionality disabled");

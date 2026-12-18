@@ -23,7 +23,8 @@
 /* STA (Station) Configuration - Upstream WiFi */
 /* STA_SSID and STA_PASSWORD are defined in secret.h */
 #define STA_MAX_RETRIES 5
-#define STA_RETRY_INTERVAL 5000  // 5 seconds
+#define STA_RETRY_INTERVAL 5000  // 5 seconds between the first STA_MAX_RETRIES attempts
+#define STA_RETRY_MAX_INTERVAL 60000  // then back off (doubling) up to 60 s; retries never stop
 
 /* NAT Configuration */
 #define NAT_MAX_SESSIONS 50

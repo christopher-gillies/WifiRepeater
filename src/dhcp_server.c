@@ -24,17 +24,12 @@ esp_err_t dhcp_server_init(void)
         return ESP_FAIL;
     }
 
-    /* Stop DHCP server if it's already running */
-    esp_netif_dhcps_stop(ap_netif);
+    /* The DHCP server is started in wifi_init_sta_ap() and left running, so AP
+       clients get addresses even if the upstream network is down. Upstream DNS
+       servers are applied to it whenever the STA gets an IP (see wifi_manager.c). */
 
-    /* Note: DHCP lease range is configured when AP interface is set up
-       in wifi_manager.c (IP range 192.168.4.2 - 192.168.4.20)
-       DHCP server will be started in dns_forwarding_apply_to_dhcp()
-       after DNS servers are configured */
-
-    ESP_LOGI(TAG, "DHCP server configured");
+    ESP_LOGI(TAG, "DHCP server running");
     ESP_LOGI(TAG, "DHCP IP range: %s - %s", DHCP_START_IP, DHCP_END_IP);
-    ESP_LOGI(TAG, "DHCP will start after DNS configuration");
 
     return ESP_OK;
 }
